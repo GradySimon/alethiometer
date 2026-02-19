@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v npx >/dev/null 2>&1; then
+  echo "Error: npx is required. Install Node.js (npm) first." >&2
+  exit 1
+fi
+
+for arg in "$@"; do
+  if [[ "$arg" == -s=* ]]; then
+    session="${arg#-s=}"
+    if [[ ${#session} -gt 12 ]]; then
+      echo "Warning: session '$session' is long; on macOS this may exceed Unix socket path limits." >&2
+      echo "Use a short session name like -s=local or -s=h2." >&2
+    fi
+  fi
+done
+
+exec npx --yes --package @playwright/cli playwright-cli "$@"
+

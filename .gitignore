@@ -1,0 +1,9 @@
+.next
+node_modules
+.env*
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+/drizzle
+/.playwright-cli
+/output/playwright
