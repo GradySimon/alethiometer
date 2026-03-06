@@ -7,11 +7,13 @@
     "dev": "bun --bun next dev",
     "build": "bun --bun next build",
     "start": "bun --bun next start",
+    "cli": "bun run cli/alethiometer.ts",
     "lint": "bun --bun next lint",
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",
     "db:reset": "bun run scripts/reset-db.ts",
-    "db:seed": "bun run scripts/seed-db.ts"
+    "db:seed": "bun run scripts/seed-interactions.ts",
+    "seed:interactions": "bun run scripts/seed-interactions.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.4",
@@ -20,6 +22,7 @@
     "cli-progress": "^3.12.0",
     "dagre": "^0.8.5",
     "drizzle-orm": "^0.38.3",
+    "commander": "^14.0.1",
     "next": "15.1.6",
     "next-themes": "^0.4.4",
     "openai": "^6.7.0",

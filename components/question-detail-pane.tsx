@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
 
 import { AssessmentLogModal } from "@/components/assessment-log-modal";
 import { formatProbability, formatTimestamp } from "@/lib/format";
@@ -40,6 +41,8 @@ export function QuestionDetailPane({ questionId, allQuestions, onClose, onDataCh
 
   const [activeAssessment, setActiveAssessment] = useState<Assessment | null>(null);
   const [isAssessmentModalOpen, setIsAssessmentModalOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const candidateLinkedQuestions = useMemo(
     () => allQuestions.filter((question) => question.id !== questionId),
@@ -139,6 +142,31 @@ export function QuestionDetailPane({ questionId, allQuestions, onClose, onDataCh
     await Promise.all([load(), onDataChanged()]);
   }
 
+  async function deleteCurrentQuestion() {
+    setIsDeleting(true);
+    setError(null);
+
+    try {
+      const response = await fetch(`/api/questions/${questionId}`, {
+        method: "DELETE"
+      });
+
+      if (!response.ok) {
+        const payload = (await response.json()) as { error?: string };
+        throw new Error(payload.error ?? "Failed to delete question.");
+      }
+
+      setIsDeleteDialogOpen(false);
+      await onDataChanged();
+      onClose();
+    } catch (deleteError) {
+      const message = deleteError instanceof Error ? deleteError.message : "Failed to delete question.";
+      setError(message);
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
   return (
     <aside className="h-full overflow-y-auto border-l border-border bg-panel/96 px-4 py-5 animate-fade-up md:px-6">
       {isLoading ? (
@@ -163,13 +191,26 @@ export function QuestionDetailPane({ questionId, allQuestions, onClose, onDataCh
                 {detail.description || "No description yet."}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-full border border-border bg-canvas px-3 py-1 text-sm text-ink transition hover:border-accent hover:text-accent"
-            >
-              Close
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsDeleteDialogOpen(true)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-canvas text-muted transition hover:border-red-400 hover:text-red-500"
+                aria-label="Delete question"
+                title="Delete question"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden>
+                  <path d="M9 3.5h6l1 1.5h4v2h-1v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7H4V5h4l1-1.5Zm8 3.5H7v12h10V7Zm-7 2h2v8h-2V9Zm4 0h2v8h-2V9Z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full border border-border bg-canvas px-3 py-1 text-sm text-ink transition hover:border-accent hover:text-accent"
+              >
+                Close
+              </button>
+            </div>
           </div>
 
           <section className="rounded-2xl border border-border bg-canvas p-4">
@@ -369,6 +410,37 @@ export function QuestionDetailPane({ questionId, allQuestions, onClose, onDataCh
         open={isAssessmentModalOpen}
         onOpenChange={setIsAssessmentModalOpen}
       />
+
+      <Dialog.Root open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-40 bg-black/35 backdrop-blur-[2px]" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-panel p-6 shadow-lg">
+            <Dialog.Title className="font-serif text-2xl text-ink">Delete question?</Dialog.Title>
+            <Dialog.Description className="mt-3 text-sm text-muted">
+              This will permanently remove the question, its assessments, and attached evidence.
+            </Dialog.Description>
+
+            <div className="mt-6 flex justify-end gap-2">
+              <Dialog.Close asChild>
+                <button
+                  type="button"
+                  className="rounded-full border border-border bg-canvas px-4 py-2 text-sm text-ink transition hover:border-accent hover:text-accent"
+                >
+                  Cancel
+                </button>
+              </Dialog.Close>
+              <button
+                type="button"
+                onClick={() => void deleteCurrentQuestion()}
+                disabled={isDeleting}
+                className="rounded-full border border-red-500 bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isDeleting ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </aside>
   );
 }

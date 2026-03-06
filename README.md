@@ -12,6 +12,7 @@ A graph-first belief modeling tool based on the product spec in the Obsidian not
 - Zustand (persisted UI state)
 - React Flow + Dagre layout
 - Base64 UUID v4 IDs
+- Commander-based CLI (`cli/alethiometer.ts`)
 
 ## Run
 
@@ -66,5 +67,9 @@ Tables are auto-created on startup for local development.
 ## Scripts
 
 - `bun run db:reset` deletes and recreates the SQLite DB.
-- `bun run db:seed` wipes and reseeds with synthetic data generated from the OpenAI Responses API using Structured Outputs.
-- `db:seed` defaults to `gpt-5.2`, uses concurrent calls with retries/backoff, and renders a progress bar.
+- `bun run cli -- --help` shows CLI usage.
+- `bun run db:seed` runs `scripts/seed-interactions.ts`.
+- `seed-interactions` uses Responses API local shell calls to generate realistic CLI interactions, prints each command, and executes it locally.
+- `seed-interactions` does not reset the DB automatically; run `bun run db:reset` first when you want a clean slate.
+- Seed sizing is controlled by flags: `--commands` and `--max-rounds` (for example: `bun run db:seed -- --commands 80 --max-rounds 200`).
+- Model preference defaults to `gpt-5.2-codex`, then `gpt-5.1-codex` (override via `--model` or `--models`).

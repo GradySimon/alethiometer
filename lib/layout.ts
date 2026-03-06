@@ -1,8 +1,8 @@
 import dagre from "dagre";
 import { Position, type Edge, type Node } from "@xyflow/react";
 
-const nodeWidth = 250;
-const nodeHeight = 96;
+const nodeWidth = 260;
+const nodeHeight = 152;
 
 export function getLayoutedElements(
   nodes: Node[],

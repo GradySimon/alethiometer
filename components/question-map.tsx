@@ -35,8 +35,8 @@ export function QuestionMap({ questions, links, selectedQuestionId, onSelectQues
     const rawNodes: Node[] = questions.map((question) => ({
       id: question.id,
       type: "question",
-      width: 250,
-      height: 96,
+      width: 260,
+      height: 152,
       position: { x: 0, y: 0 },
       data: {
         title: question.title,

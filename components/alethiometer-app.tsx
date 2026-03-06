@@ -68,41 +68,51 @@ export function AlethiometerApp() {
 
   return (
     <div className="h-dvh overflow-hidden">
-      <TopBar
-        onCreateQuestion={() => {
-          setSelectedQuestionId(null);
-          setNewQuestionPaneOpen(true);
-        }}
-      />
-
-      <main className="relative flex h-[calc(100dvh-77px)]">
-        <section className={`min-w-0 flex-1 transition-all duration-300 ${hasSidePane ? "md:basis-[54%]" : "md:basis-full"}`}>
-          {isLoadingGraph ? (
-            <div className="rf-canvas grid h-full place-items-center text-sm text-muted">Loading map...</div>
-          ) : graphError ? (
-            <div className="rf-canvas grid h-full place-items-center px-6">
-              <div className="rounded-2xl border border-border bg-panel p-5 text-center">
-                <p className="text-sm text-red-600 dark:text-red-400">{graphError}</p>
-                <button
-                  type="button"
-                  onClick={() => void loadGraph()}
-                  className="mt-3 rounded-full border border-border bg-canvas px-3 py-1 text-sm"
-                >
-                  Retry
-                </button>
-              </div>
-            </div>
-          ) : (
-            <QuestionMap
-              questions={graph.questions}
-              links={graph.links}
-              selectedQuestionId={selectedQuestionId}
-              onSelectQuestion={(id) => {
-                setSelectedQuestionId(id);
-                setNewQuestionPaneOpen(false);
+      <main className="relative flex h-full">
+        <section
+          className={`min-w-0 transition-all duration-300 ${
+            hasSidePane ? "md:basis-[54%]" : "md:basis-full"
+          }`}
+        >
+          <div className="flex h-full min-w-0 flex-col">
+            <TopBar
+              onCreateQuestion={() => {
+                setSelectedQuestionId(null);
+                setNewQuestionPaneOpen(true);
               }}
             />
-          )}
+
+            <div className="min-h-0 flex-1">
+              {isLoadingGraph ? (
+                <div className="rf-canvas grid h-full place-items-center text-sm text-muted">
+                  Loading map...
+                </div>
+              ) : graphError ? (
+                <div className="rf-canvas grid h-full place-items-center px-6">
+                  <div className="rounded-2xl border border-border bg-panel p-5 text-center">
+                    <p className="text-sm text-red-600 dark:text-red-400">{graphError}</p>
+                    <button
+                      type="button"
+                      onClick={() => void loadGraph()}
+                      className="mt-3 rounded-full border border-border bg-canvas px-3 py-1 text-sm"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <QuestionMap
+                  questions={graph.questions}
+                  links={graph.links}
+                  selectedQuestionId={selectedQuestionId}
+                  onSelectQuestion={(id) => {
+                    setSelectedQuestionId(id);
+                    setNewQuestionPaneOpen(false);
+                  }}
+                />
+              )}
+            </div>
+          </div>
         </section>
 
         {hasSidePane ? (
